@@ -3,15 +3,19 @@
 **ASTR 3750 final project, Prof. Paul Hayne, Dec 2024 · Solo project · Python / Jupyter**
 **v2 rebuild: October 2026**
 
+*What this shows: I built a numerical model of a surface process, with clear rules for size, overlap, and when the system stops changing.*
+
 **[Try the interactive demo →](crater-demo.html)**
 
 ## What it is
 
 A planet's surface keeps getting hit. Eventually it is so covered in craters that new ones just erase old ones, and the number of craters you can see stops growing. This is called *saturation*. I simulated a 500 km × 500 km surface getting hit over time to see how fast it saturates.
 
+The original analysis code and report are mine. The interactive web demo was added later. AI used: interactive web demo built with an AI coding agent.
+
 ## My role
 
-I did all of it: the assumptions, the code and the report.
+I did the assumptions, the Python / Jupyter code and the report. The web demo is a later, separate piece (see the AI note above).
 
 ## v1: the 2024 course project
 
@@ -19,7 +23,7 @@ I did all of it: the assumptions, the code and the report.
 - **Sizes:** smaller impactors (0.1–9.99 km) come from a power-law distribution (alpha = 2.5), so small ones are much more common than big ones.
 - **Crater size:** set by impact energy, not just impactor size: D = 1.161 · d^0.78 · v^0.44. Asteroids (10–20 km/s) and comets (30–70 km/s) at a 9:1 ratio.
 - **Recognizability:** a crater counts as visible while less than half of its area is covered by later craters. I chose an area-overlap rule over a crater-rim rule because tracking 360 rim points per crater was too slow on my computer.
-- **No erosion and no atmosphere** in v1.
+- **No erosion and no atmosphere** in v1. Those claims do not belong to the original notebook; they were added in the 2026 rebuild.
 
 **v1 results** (from my report):
 

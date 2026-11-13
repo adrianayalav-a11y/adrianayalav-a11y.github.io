@@ -2,6 +2,8 @@
 
 **Senior design project (team) for Xairos (industry sponsor), Fall 2025 – Spring 2026 · Python**
 
+*What this shows: I turned a moving physical setup into documented geometry in a shared reference frame, and worked with an industry sponsor on that interface.*
+
 **[Try the interactive demo →](los-demo.html)**
 
 ## What it is
@@ -13,6 +15,8 @@ The project's goal was to send polarized light for a quantum communication link 
 I owned the first stage, the geometry. My Python code puts the satellite and the ground station in the same Earth-fixed (ECEF) coordinate frame, traces the line of sight between them, and computes the angles (elevation, azimuth, and parallactic / polarization-angle geometry) that feed the polarization-control stage. I derived the geometry by hand over winter break and wrote all four geometry notebooks. I was also the team's liaison with the sponsor and kept records of all team meetings.
 
 The rest of the team led the quantum optics, Stokes/Mueller polarization modeling, Monte Carlo simulation and waveplate control.
+
+The interactive web demo is a later, from-scratch illustration of my geometry, not the team or sponsor codebase. AI used: interactive web demo built with an AI coding agent.
 
 ## Method (my four notebooks)
 

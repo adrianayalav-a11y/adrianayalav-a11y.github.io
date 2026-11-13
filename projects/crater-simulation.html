@@ -7,18 +7,20 @@
 <main><section class="intro"><h1>Impact-Crater Saturation Simulation</h1>
 <p><strong>ASTR 3750 final project, Prof. Paul Hayne, Dec 2024 · Solo project · Python / Jupyter</strong><br />
 <strong>v2 rebuild: October 2026</strong></p>
+<p><em>What this shows: I built a numerical model of a surface process, with clear rules for size, overlap, and when the system stops changing.</em></p>
 <p><strong><a href="crater-demo.html">Try the interactive demo →</a></strong></p>
 </section><section class="block"><h2>What it is</h2>
 <p>A planet's surface keeps getting hit. Eventually it is so covered in craters that new ones just erase old ones, and the number of craters you can see stops growing. This is called <em>saturation</em>. I simulated a 500 km × 500 km surface getting hit over time to see how fast it saturates.</p>
+<p>The original analysis code and report are mine. The interactive web demo was added later. AI used: interactive web demo built with an AI coding agent.</p>
 </section><section class="block"><h2>My role</h2>
-<p>I did all of it: the assumptions, the code and the report.</p>
+<p>I did the assumptions, the Python / Jupyter code and the report. The web demo is a later, separate piece (see the AI note above).</p>
 </section><section class="block"><h2>v1: the 2024 course project</h2>
 <ul>
 <li><strong>Impact rate:</strong> 1 impact per 1000 years for impactors larger than 10 km, plus about 100 smaller impactors per 1000-year step.</li>
 <li><strong>Sizes:</strong> smaller impactors (0.1–9.99 km) come from a power-law distribution (alpha = 2.5), so small ones are much more common than big ones.</li>
 <li><strong>Crater size:</strong> set by impact energy, not just impactor size: D = 1.161 · d^0.78 · v^0.44. Asteroids (10–20 km/s) and comets (30–70 km/s) at a 9:1 ratio.</li>
 <li><strong>Recognizability:</strong> a crater counts as visible while less than half of its area is covered by later craters. I chose an area-overlap rule over a crater-rim rule because tracking 360 rim points per crater was too slow on my computer.</li>
-<li><strong>No erosion and no atmosphere</strong> in v1.</li>
+<li><strong>No erosion and no atmosphere</strong> in v1. Those claims do not belong to the original notebook; they were added in the 2026 rebuild.</li>
 </ul>
 <p><strong>v1 results</strong> (from my report):</p>
 <ul>

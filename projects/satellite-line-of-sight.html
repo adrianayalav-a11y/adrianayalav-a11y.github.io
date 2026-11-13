@@ -6,12 +6,14 @@
 <body class=""><header><a class="brand" href="../index.html">Adrian Ayala</a><nav><a href="../index.html">Home</a><a href="../about.html">About</a><a href="../projects/index.html">Projects</a><a href="../contact.html">Contact</a></nav></header>
 <main><section class="intro"><h1>Satellite-to-Ground Line-of-Sight Geometry</h1>
 <p><strong>Senior design project (team) for Xairos (industry sponsor), Fall 2025 – Spring 2026 · Python</strong></p>
+<p><em>What this shows: I turned a moving physical setup into documented geometry in a shared reference frame, and worked with an industry sponsor on that interface.</em></p>
 <p><strong><a href="los-demo.html">Try the interactive demo →</a></strong></p>
 </section><section class="block"><h2>What it is</h2>
 <p>The project's goal was to send polarized light for a quantum communication link between a satellite and a ground station. As the satellite moves across the sky, the polarization frame rotates relative to the ground, so the system has to correct for it. The team built a simulation of that correction.</p>
 </section><section class="block"><h2>My role</h2>
 <p>I owned the first stage, the geometry. My Python code puts the satellite and the ground station in the same Earth-fixed (ECEF) coordinate frame, traces the line of sight between them, and computes the angles (elevation, azimuth, and parallactic / polarization-angle geometry) that feed the polarization-control stage. I derived the geometry by hand over winter break and wrote all four geometry notebooks. I was also the team's liaison with the sponsor and kept records of all team meetings.</p>
 <p>The rest of the team led the quantum optics, Stokes/Mueller polarization modeling, Monte Carlo simulation and waveplate control.</p>
+<p>The interactive web demo is a later, from-scratch illustration of my geometry, not the team or sponsor codebase. AI used: interactive web demo built with an AI coding agent.</p>
 </section><section class="block"><h2>Method (my four notebooks)</h2>
 <table>
 <thead>
