@@ -9,6 +9,7 @@ School projects first, then work that is tied to my earth-resources path.
 | [Impact-Crater Saturation Simulation](crater-simulation.html) | ASTR 3750, Dec 2024; rebuilt 2026 | A numerical model of a surface process, with clear rules for size, overlap, and when the system stops changing |
 | [Satellite-to-Ground Line-of-Sight Geometry](satellite-line-of-sight.html) | Senior design for Xairos, Fall 2025 – Spring 2026 | Turning a moving physical setup into documented geometry in a shared reference frame |
 | [Flux-to-Albedo Model](albedo.html) | ASTR 3510, Fall 2025 | How optical measurements can be turned into a surface-reflectivity estimate, and where a simple model falls short |
+| [Spectrograph: Optical Design Calculations](spectrograph.html) | ASTR 3560, Dec 2026; team project | Predicting where spectral lines land on a detector, and whether close lines can be separated, from the grating and resolution equations |
 
 ## Tied to my path
 

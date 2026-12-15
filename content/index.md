@@ -15,6 +15,7 @@ I'm a CU Boulder graduate (B.S. Astrophysical & Planetary Science, Quantum Engin
 <a class="card" href="projects/satellite-line-of-sight.html"><img src="assets/img/cards/satellite_card.jpg" alt="Satellite orbit around Earth in Earth-fixed coordinates"><span>Satellite-to-Ground Line-of-Sight Geometry</span></a>
 <a class="card" href="projects/albedo.html"><img src="assets/img/cards/albedo_card.jpg" alt="Calculated albedo of known objects vs the mystery object"><span>Flux-to-Albedo Model</span></a>
 <a class="card" href="projects/planet-sim.html"><img src="assets/img/cards/planet_card.jpg" alt="Cutaway of a model Earth colored by interior density, with the inner-core readout showing 12.778 g/cm³"><span>Planet Sim — Level 1 so far, a work in progress</span></a>
+<a class="card" href="projects/spectrograph.html"><img src="assets/img/cards/spectrograph_card.jpg" alt="Spectral lines placed across a detector strip, with the grating equation and the spectral resolution equation below"><span>Spectrograph: Optical Design Calculations</span></a>
 </div>
 
 [See all projects →](projects/index.html)

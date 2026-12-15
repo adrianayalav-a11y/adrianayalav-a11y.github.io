@@ -129,3 +129,42 @@ body.about .block{padding-top:clamp(1.5rem,3vw,2.25rem)}
 body.about .intro{padding-bottom:0}
 body.about h2{margin-bottom:.75rem}
 body.about ul{margin-top:.25rem}
+
+/* 12. Spectrograph page: equations, light-path sketch, interactive model. */
+.equation{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;font-size:1.35rem;
+  text-align:center;margin:1.25rem 0;padding:.9rem .5rem;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  overflow-x:auto}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac > span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
+.frac > span:last-child{padding:0 .25em}
+.paren{font-size:1.6em;font-weight:300;vertical-align:-.1em}
+.setupFig{margin:1.5rem 0}
+.setupFig img{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:12px;border:1px solid var(--line)}
+.setupFig figcaption{color:var(--muted);font-size:var(--stepSmall);margin-top:.5rem;text-align:center}
+.lightPath{display:block;width:100%;height:auto;margin:1.5rem 0;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  font-family:inherit}
+.spectroDemo{margin-top:1rem}
+.spControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem 1.5rem;margin:1rem 0}
+.spControls label{display:block;font-size:var(--stepSmall)}
+.spControls input[type=range]{width:100%}
+.spControls select{font:inherit;margin-left:.4rem}
+.spControls output{font-weight:650;font-variant-numeric:tabular-nums}
+.spectroDemo .readout{font-variant-numeric:tabular-nums}
+.spectroDemo .note{color:var(--muted);font-size:var(--stepSmall)}
+.spectroDemo .warn{color:var(--accent);font-weight:650}
+.eqLine{display:inline-block;margin:.15em .6em;white-space:nowrap}
+.eqNote{display:block;font-family:inherit;font-size:var(--stepSmall);color:var(--muted);margin-top:.4rem}
+.demo canvas.spCanvas{display:block;width:100%;max-width:none;height:230px;aspect-ratio:auto;background:var(--card);cursor:default;border:1px solid var(--line);border-radius:12px;margin:.5rem 0}
+.demo canvas.spChart{height:320px}
+.tableWrap{overflow-x:auto}
+.spTable{font-variant-numeric:tabular-nums}
+
+/* 13. Spectrograph grating toggle and tradeoff chart. */
+.spToggle{display:inline-flex;flex-wrap:wrap;gap:0;border:1px solid var(--accent);border-radius:999px;overflow:hidden;margin:.5rem 0}
+.spToggle button{border:0;border-radius:0;padding:.5rem 1.1rem}
+.spToggle button[aria-pressed=true]{background:var(--accent);color:#FFF}
+.demo canvas.spTradeoff{height:330px}
+@media (max-width: 520px){
+  .spToggle{display:flex;flex-direction:column;border-radius:16px;width:100%}
+  .spToggle button{width:100%}
+}
