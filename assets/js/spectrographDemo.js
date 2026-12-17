@@ -1,77 +1,82 @@
 /* spectrographDemo.js
-   Interactive version of the Excel sheet "Spectrograph calculations.xlsx"
-   (ASTR 3560 spectrograph team project, Fall 2026).
+   Interactive version of my preliminary optical calculations for the
+   ASTR 3560 spectrograph (team project, Fall 2026).
 
-   The physics has no browser code, so node can test it against the Excel
+   The physics part has no browser code, so node can test it
    (see /workspace/spectrograph_check/check.mjs). The browser part below
-   reads the sliders and draws the pictures.
+   reads the sliders and number boxes and draws the pictures.
 
-   Units, same as the Excel: wavelengths and the groove spacing d are in
-   Angstroms (1 Angstrom = 0.1 nm). Focal lengths, slit width and positions
-   on the detector are in mm. Angles are in degrees.
+   Units: wavelengths and the groove spacing d are in Angstroms
+   (1 Angstrom = 0.1 nm). Focal lengths, slit width and positions on the
+   detector are in mm. Angles are in degrees.
+
+   Sign convention (reflection grating):
+     sin(beta) = sin(alpha) + m * lambda / d
+   alpha and beta are measured from the grating normal on opposite sides,
+   so m = 0 is a plain mirror reflection (beta = alpha). We used order
+   m = -1, which bends each wavelength back toward the normal: longer
+   wavelengths leave closer to the normal (smaller beta).
 */
 (function (root) {
   "use strict";
 
   const RAD = Math.PI / 180;
+  const ORDER = -1;   // the diffraction order we used; fixed on the page
 
   // Groove spacing d in Angstroms, from the grating's lines per mm.
-  // Excel B3: =10000000/150.  1 mm = 10^7 Angstroms, so 150 lines/mm means
-  // each groove is 10^7/150 = 66666.67 Angstroms wide.
+  // 1 mm = 10^7 Angstroms, so 150 lines/mm means each groove is 10^7/150 = 66,666.67 Angstroms.
   function grooveSpacing(linesPerMm) {
     return 1e7 / linesPerMm;
   }
 
-  // EQUATION 1, the grating equation, solved for the outgoing angle beta.
-  //   Excel B10: =DEGREES(ASIN(($B$2*A10/$B$3)-SIN(RADIANS($B$5))))
-  //   beta = arcsin( m*lambda/d - sin(alpha) )
-  // alpha is the angle the incoming light makes with the grating normal,
-  // beta is the angle the diffracted light leaves at. Each wavelength leaves
-  // at its own beta, which is how the grating splits light into a spectrum.
+  // EQUATION 1, the grating equation, solved for the outgoing angle beta:
+  //   beta = arcsin( sin(alpha) + m*lambda/d )
+  // Each wavelength leaves at its own beta, which is how the grating
+  // splits light into a spectrum.
   function betaDeg(lambda, p) {
+    const m = (p.order === undefined) ? ORDER : p.order;
     const d = grooveSpacing(p.linesPerMm);
-    const s = (p.order * lambda) / d - Math.sin(p.alpha * RAD);
+    const s = Math.sin(p.alpha * RAD) + (m * lambda) / d;
     if (s < -1 || s > 1) return NaN;          // this order does not exist for this wavelength
     return Math.asin(s) / RAD;
   }
 
-  // Where the line lands on the detector, measured from the reference line.
-  //   Excel H3: =$F$2*TAN(RADIANS(B10-$B$16))
-  //   x = fcam * tan(beta - beta_ref)
-  // The camera lens turns an angle difference into a distance: a ray that
-  // leaves the grating at a slightly different angle hits the detector
-  // fcam*tan(angle difference) away from the reference line.
+  // Where the line lands on the detector, measured from the 5890 A reference line:
+  //   x = fcam * tan(beta_ref - beta)
+  // The camera lens turns an angle difference into a distance. In order m = -1
+  // a shorter wavelength leaves at a larger beta, so (beta_ref - beta) puts blue
+  // lines on the left (negative x) and red lines on the right.
   function positionMm(lambda, p) {
     const b = betaDeg(lambda, p);
     const bRef = betaDeg(p.refLambda, p);
-    return p.fcam * Math.tan((b - bRef) * RAD);
+    return p.fcam * Math.tan((bRef - b) * RAD);
   }
 
   // EQUATION 2, the spectral resolution (smallest wavelength gap the
-  // instrument can separate), in the Excel's compact form.
-  //   Excel B32: =B30*B25*COS(RADIANS(B26))/B28
+  // instrument can separate), in compact form:
   //   dLambda = w * d * cos(beta) / fcoll
-  // beta here is beta at the design wavelength (Excel B4 = 5896 Angstroms).
+  // beta here is beta at the design wavelength, 5896 A (the second sodium D line).
   function resolutionDirect(p) {
     const d = grooveSpacing(p.linesPerMm);
     const b = betaDeg(p.designLambda, p);
     return (p.slit * d * Math.cos(b * RAD)) / p.fcoll;
   }
 
-  // The same resolution, step by step, the way the Excel's D/E column does it.
+  // The same resolution, step by step.
   function resolutionSteps(p) {
+    const m = (p.order === undefined) ? ORDER : p.order;
     const d = grooveSpacing(p.linesPerMm);
     const b = betaDeg(p.designLambda, p);
-    const A = Math.abs(p.order) / (d * Math.cos(b * RAD)); // E25: angular dispersion d(beta)/d(lambda), 1/Angstrom
-    const dlPerDlambda = p.fcam * A;                        // E26: mm on the detector per Angstrom
-    const dlambdaPerDl = 1 / dlPerDlambda;                  // E27: Angstroms per mm on the detector
-    const wPrime = p.r * p.slit * (p.fcam / p.fcoll);       // E28: width of the slit's image on the detector
-    const dLambda = wPrime * dlambdaPerDl;                  // E30: slit-image width converted to Angstroms
-    const angstromPerPixel = dlambdaPerDl * p.pixelSize;    // H28
+    const A = Math.abs(m) / (d * Math.cos(b * RAD));   // angular dispersion d(beta)/d(lambda), radians per Angstrom
+    const dlPerDlambda = p.fcam * A;                    // mm on the detector per Angstrom
+    const dlambdaPerDl = 1 / dlPerDlambda;              // Angstroms per mm on the detector
+    const wPrime = p.r * p.slit * (p.fcam / p.fcoll);   // width of the slit's image on the detector, mm
+    const dLambda = wPrime * dlambdaPerDl;              // slit-image width converted to Angstroms
+    const angstromPerPixel = dlambdaPerDl * p.pixelSize;
     return { beta: b, A, dlPerDlambda, dlambdaPerDl, wPrime, dLambda, angstromPerPixel };
   }
 
-  // Everything the Excel computes for its list of goal wavelengths.
+  // Angle and detector position for each goal wavelength.
   function lineTable(p) {
     const rows = p.lines.map(function (lambda) {
       return { lambda: lambda, beta: betaDeg(lambda, p), x: positionMm(lambda, p) };
@@ -79,11 +84,10 @@
     // Distance from the 4200 Angstrom line (the blue end) to each line.
     const x0 = rows[0].x;
     rows.forEach(function (r) { r.fromBlueEnd = r.x - x0; });
-    const left = Math.abs(x0);                 // Excel J3: from 4200 to the reference
-    const right = Math.abs(rows[rows.length - 1].x); // Excel J8: from the reference to 7500
+    const left = Math.abs(x0);                         // from 4200 A to the reference
+    const right = Math.abs(rows[rows.length - 1].x);   // from the reference to 7500 A
     return { rows: rows, left: left, right: right, total: left + right };
   }
-
 
   // Span of a wavelength range on the detector, in mm, measured from the 5890 A reference.
   function bandSpan(p, lambdaLow, lambdaHigh) {
@@ -93,7 +97,7 @@
   }
 
   // Does a wavelength range land fully on the detector, if the detector is centered
-  // on the 5890 A reference line? (The Excel centers its positions on 5890 A.)
+  // on the 5890 A reference line (as our calculations assume)?
   function bandFits(p, lambdaLow, lambdaHigh) {
     const b = bandSpan(p, lambdaLow, lambdaHigh);
     const half = p.detectorWidth / 2;
@@ -115,7 +119,7 @@
     return Math.abs(positionMm(5896, p) - positionMm(5890, p));
   }
 
-  const api = { grooveSpacing, betaDeg, positionMm, resolutionDirect, resolutionSteps, lineTable,
+  const api = { ORDER, grooveSpacing, betaDeg, positionMm, resolutionDirect, resolutionSteps, lineTable,
                 bandSpan, bandFits, detectorRange, sodiumSeparationMm };
   if (typeof module !== "undefined" && module.exports) module.exports = api;  // node (tests)
   root.Spectrograph = api;
@@ -127,15 +131,15 @@
   const demo = document.getElementById("spectroDemo");
   if (!demo) return;
 
-  // The goal wavelengths from the Excel (column A, rows 10-22), in Angstroms.
+  // The goal wavelengths from our calculations, in Angstroms.
   const LINES = [4200, 4340, 4400, 4471, 4861, 5876, 5890, 5896, 6563, 6678, 7000, 7065, 7500];
   // Names for the lines, used only as labels.
   const NAMES = { 4340: "Hγ", 4861: "Hβ", 6563: "Hα", 5890: "Na D", 5896: "Na D",
                   4471: "He", 5876: "He", 6678: "He", 7065: "He" };
 
-  // Settings shared by both gratings (from the Excel): m = 1, fcam 60 mm, fcoll 150 mm,
+  // Settings shared by both gratings: order m = -1, fcam 60 mm, fcoll 150 mm,
   // slit 0.05 mm, detector 4.8 mm wide, 0.0035 mm pixels, reference line 5890 A.
-  const SHARED = { order: 1, fcam: 60, fcoll: 150, slit: 0.05, r: 1, refLambda: 5890,
+  const SHARED = { order: ORDER, fcam: 60, fcoll: 150, slit: 0.05, r: 1, refLambda: 5890,
                    designLambda: 5896, detectorWidth: 4.8, pixelSize: 0.0035, lines: LINES };
   // Final design, coverage mode: 150 lines/mm at alpha = 45 degrees.
   // (Zemax table in the PDR deck: alpha 45, beta 38.2. Final deck: beta -38.2, dLambda 17.45 A.)
@@ -147,17 +151,23 @@
   const $ = (id) => document.getElementById(id);
   const controls = {
     linesPerMm: $("spGrating"), alpha: $("spAlpha"), fcam: $("spFcam"),
-    fcoll: $("spFcoll"), slit: $("spSlit"), order: $("spOrder"), lambda: $("spLambda")
+    fcoll: $("spFcoll"), slit: $("spSlit"), lambda: $("spLambda")
+  };
+  // A number box beside every slider (same name + "Num"), so values can be typed exactly.
+  const numbers = {
+    linesPerMm: $("spGratingNum"), alpha: $("spAlphaNum"), fcam: $("spFcamNum"),
+    fcoll: $("spFcollNum"), slit: $("spSlitNum"), lambda: $("spLambdaNum")
   };
 
   function readParams() {
     const p = Object.assign({}, GRATING_150);
-    p.linesPerMm = Number(controls.linesPerMm.value);
-    p.alpha = Number(controls.alpha.value);
-    p.fcam = Number(controls.fcam.value);
-    p.fcoll = Number(controls.fcoll.value);
-    p.slit = Number(controls.slit.value);
-    p.order = Number(controls.order.value);
+    // The number boxes hold the exact values (a slider can only stop on its step marks).
+    p.linesPerMm = Number(numbers.linesPerMm.value);
+    p.alpha = Number(numbers.alpha.value);
+    p.fcam = Number(numbers.fcam.value);
+    p.fcoll = Number(numbers.fcoll.value);
+    p.slit = Number(numbers.slit.value);
+    p.order = ORDER;
     return p;
   }
 
@@ -267,7 +277,7 @@
     ctx.fillText("detector " + p.detectorWidth + " mm", (detL + detR) / 2, top - 6 > 12 ? top - 6 : top - 6);
   }
 
-  // Picture 2: position on the detector vs wavelength, with the Excel's goal lines as dots.
+  // Picture 2: position on the detector vs wavelength, with the goal lines as dots.
   function drawChart(p, table, lambda) {
     const { ctx, w, h } = setupCanvas($("spChart"));
     const L = 52, R = 14, T = 14, B = 40;
@@ -312,7 +322,7 @@
     }
     ctx.stroke();
 
-    // Excel goal lines
+    // goal lines
     table.rows.forEach(function (r) {
       if (!isFinite(r.x)) return;
       ctx.fillStyle = wavelengthColor(r.lambda);
@@ -448,31 +458,31 @@
   // ---- Update everything ------------------------------------------------
   function update() {
     const p = readParams();
-    const lambda = Number(controls.lambda.value);
-    $("spGratingOut").textContent = p.linesPerMm;
-    $("spAlphaOut").textContent = p.alpha.toFixed(1);
-    $("spFcamOut").textContent = p.fcam;
-    $("spFcollOut").textContent = p.fcoll;
-    $("spSlitOut").textContent = p.slit.toFixed(3);
-    $("spLambdaOut").textContent = Math.round(lambda);
+    const lambda = Number(numbers.lambda.value);
 
     const table = lineTable(p);
     const res = resolutionSteps(p);
     const direct = resolutionDirect(p);
+    const range = detectorRange(p);
 
-    $("spD").textContent = fmt(grooveSpacing(p.linesPerMm), 1);
-    $("spBeta").textContent = fmt(betaDeg(lambda, p), 3);
-    $("spX").textContent = fmt(positionMm(lambda, p), 4);
-    $("spBetaDesign").textContent = fmt(res.beta, 3);
-    $("spDisp").textContent = fmt(res.dlambdaPerDl, 1);
-    $("spWprime").textContent = fmt(res.wPrime, 4);
-    $("spDlambda").textContent = fmt(direct, 2);
-    $("spPerPixel").textContent = fmt(res.angstromPerPixel, 3);
+    // Summary table (each row links back up to the text that explains it).
+    $("spD").textContent = fmt(grooveSpacing(p.linesPerMm), 2) + " \u00c5";
+    $("spBetaRef").textContent = fmt(betaDeg(p.refLambda, p), 3) + "\u00b0";
+    $("spBetaDesign").textContent = fmt(res.beta, 3) + "\u00b0";
+    $("spBeta").textContent = fmt(betaDeg(lambda, p), 3) + "\u00b0";
+    $("spX").textContent = fmt(positionMm(lambda, p), 4) + " mm";
+    $("spDisp").textContent = fmt(res.dlambdaPerDl, 1) + " \u00c5/mm (" + fmt(res.angstromPerPixel, 3) + " \u00c5/pixel)";
+    $("spWprime").textContent = fmt(res.wPrime, 3) + " mm";
+    $("spDlambda").textContent = fmt(direct, 3) + " \u00c5";
+    $("spNaSep").textContent = fmt(sodiumSeparationMm(p), 4) + " mm" +
+      (sodiumSeparationMm(p) >= res.wPrime ? " (wider than the slit image: separated)" : " (narrower than the slit image: blended)");
     const span = table.total;
-    const fits = span <= p.detectorWidth;
-    $("spSpan").textContent = fmt(span, 3) + (fits ? " mm, fits on the " : " mm, wider than the ") + p.detectorWidth + " mm detector";
+    const fits = bandFits(p, 4200, 7500);
+    $("spSpan").textContent = fmt(span, 3) + " mm" + (fits ? " (fits the " : " (wider than the ") + p.detectorWidth + " mm detector)";
+    $("spWindow").textContent = fits ? "all of 4200\u20137500 \u00c5" :
+      Math.round(range.low) + "\u2013" + Math.round(range.high) + " \u00c5";
     $("spWarn").textContent = isFinite(betaDeg(lambda, p)) ? "" :
-      "This order does not exist for that wavelength with these settings.";
+      "Order m = \u22121 does not exist for that wavelength with these settings.";
 
     drawDetector(p, table, lambda);
     drawChart(p, table, lambda);
@@ -480,25 +490,53 @@
     fillTable(table);
   }
 
+  // Keep each slider and its number box showing the same value.
+  // Slider moved -> copy into the box. Box typed -> clamp to the slider's range,
+  // then move the slider (the box keeps the exact typed value).
+  function linkPair(name) {
+    const slider = controls[name], box = numbers[name];
+    slider.addEventListener("input", function () {
+      box.value = slider.value;
+      update(); refreshToggle();
+    });
+    box.addEventListener("input", function () {
+      const v = Number(box.value);
+      if (box.value === "" || !isFinite(v)) return;          // wait until the box holds a number
+      const lo = Number(slider.min), hi = Number(slider.max);
+      if (v < lo || v > hi) return;                            // out of range: leave everything as is
+      slider.value = v;
+      update(); refreshToggle();
+    });
+    box.addEventListener("change", function () {             // on leaving the box, snap bad input back into range
+      let v = Number(box.value);
+      const lo = Number(slider.min), hi = Number(slider.max);
+      if (!isFinite(v) || box.value === "") v = Number(slider.value);
+      v = Math.min(hi, Math.max(lo, v));
+      box.value = v; slider.value = v;
+      update(); refreshToggle();
+    });
+  }
+
+  function setValue(name, v) { controls[name].value = v; numbers[name].value = v; }
+
   // Switch to one grating's final settings and mark its toggle button as pressed.
   function chooseGrating(preset, buttonOn, buttonOff) {
-    controls.linesPerMm.value = preset.linesPerMm;
-    controls.alpha.value = preset.alpha;
-    controls.fcam.value = preset.fcam;
-    controls.fcoll.value = preset.fcoll;
-    controls.slit.value = preset.slit;
-    controls.order.value = String(preset.order);
+    setValue("linesPerMm", preset.linesPerMm);
+    setValue("alpha", preset.alpha);
+    setValue("fcam", preset.fcam);
+    setValue("fcoll", preset.fcoll);
+    setValue("slit", preset.slit);
     buttonOn.setAttribute("aria-pressed", "true");
     buttonOff.setAttribute("aria-pressed", "false");
     update();
     refreshToggle();
   }
 
-  // If the sliders no longer match either grating's final settings, neither button is "on".
+  // If the values no longer match either grating's final settings, neither button is "on".
   function refreshToggle() {
     const p = readParams();
     const same = (g) => p.linesPerMm === g.linesPerMm && p.alpha === g.alpha && p.fcam === g.fcam &&
-                        p.fcoll === g.fcoll && Math.abs(p.slit - g.slit) < 1e-9 && p.order === g.order;
+                        p.fcoll === g.fcoll && Math.abs(p.slit - g.slit) < 1e-9;
     const is150 = same(GRATING_150), is600 = same(GRATING_600);
     $("spMode150").setAttribute("aria-pressed", String(is150));
     $("spMode600").setAttribute("aria-pressed", String(is600));
@@ -507,7 +545,7 @@
       "Custom settings (moved away from both gratings' final settings).";
   }
 
-  Object.values(controls).forEach((c) => c.addEventListener("input", function () { update(); refreshToggle(); }));
+  Object.keys(controls).forEach(linkPair);
   $("spMode150").addEventListener("click", () => chooseGrating(GRATING_150, $("spMode150"), $("spMode600")));
   $("spMode600").addEventListener("click", () => chooseGrating(GRATING_600, $("spMode600"), $("spMode150")));
   window.addEventListener("resize", update);
